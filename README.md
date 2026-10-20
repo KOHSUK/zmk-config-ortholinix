@@ -1,132 +1,134 @@
 # Ortholinix
 
+English | [日本語](README.ja.md)
+
 <p align="center">
-  <img src="docs/images/ortholinix.jpg" alt="透明ケースと白いキーキャップを備えた左右分割キーボード Ortholinix" width="900">
+  <img src="docs/images/ortholinix.jpg" alt="Ortholinix split keyboard with a transparent case and white keycaps" width="900">
 </p>
 
-Ortholinix は、左右分割型のワイヤレス自作キーボードです。
+Ortholinix is a wireless split DIY keyboard.
 
-このリポジトリには、ZMK ファームウェア、KiCad の基板設計データ、FreeCAD のケース設計データが含まれています。
+This repository contains ZMK firmware, KiCad PCB design files, and FreeCAD case design files.
 
 > [!NOTE]
-> 個人製作の設計データです。製造・組み立て前に、基板データ、部品の向き、ケース寸法などを自身の環境で確認してください。
+> This is a personal hardware project. Before manufacturing or assembling it, check the PCB files, component orientations, case dimensions, and other details against your own setup.
 
-## 特徴
+## Features
 
-- 左右分割、全 48 キー（左右各 24 キー）
-- Seeed Studio XIAO nRF52840（`seeeduino_xiao_ble`）を左右に使用
-- ZMK による Bluetooth 接続
-- Kailh Choc V2 対応ホットスワップソケット
-- 押し込み対応ロータリーエンコーダー ×2（左右各 1 個）
-- ZMK Studio 対応（左側／Central）
-- バッテリー残量表示および右側バッテリー残量のプロキシ表示
-- KiCad 9 形式の左右別 PCB データ
-- FreeCAD 原本と、左右別・部品別の STEP データ
+- Split layout with 48 keys (24 per half)
+- Seeed Studio XIAO nRF52840 (`seeeduino_xiao_ble`) on each half
+- Bluetooth connectivity powered by ZMK
+- Hot-swap sockets compatible with Kailh Choc V2
+- Two rotary encoders with push buttons (one per half)
+- ZMK Studio support (left half / central)
+- Battery level reporting, including proxy reporting for the right half
+- Separate left and right PCB files in KiCad 9 format
+- FreeCAD source file and STEP files for each half and component
 
-## リポジトリ構成
+## Repository Structure
 
 ```text
 .
-├── .github/workflows/build.yml       # ZMK の自動ビルド
-├── boards/shields/ortholinix/        # シールド定義、キーマップ、左右の設定
-├── build.yaml                        # GitHub Actions のビルド対象
+├── .github/workflows/build.yml       # Automated ZMK builds
+├── boards/shields/ortholinix/        # Shield definitions, keymap, and per-half settings
+├── build.yaml                        # GitHub Actions build targets
 ├── cases/
-│   ├── ortholinix.FCStd              # FreeCAD のケース設計原本
-│   └── models/                       # ケース・スイッチ・ノブ（STEP）
-├── config/west.yml                   # ZMK / west マニフェスト
+│   ├── ortholinix.FCStd              # FreeCAD case design source
+│   └── models/                       # Case, switches, and knobs (STEP)
+├── config/west.yml                   # ZMK / west manifest
 └── kicad/
-    ├── left/                         # 左手側の回路図・PCB・ライブラリ
-    └── right/                        # 右手側の回路図・PCB・ライブラリ
+    ├── left/                         # Left-half schematic, PCB, and libraries
+    └── right/                        # Right-half schematic, PCB, and libraries
 ```
 
-## ファームウェア
+## Firmware
 
-### GitHub Actions でビルドする
+### Building with GitHub Actions
 
-`main` ブランチへの push、Pull Request、または手動実行で `.github/workflows/build.yml` が起動します。
+The `.github/workflows/build.yml` workflow runs on pushes to `main`, pull requests, and manual triggers.
 
-1. GitHub の **Actions** タブを開く
-2. **Build ZMK firmware** の最新の成功した実行を開く
-3. **Artifacts** からファームウェアをダウンロードする
-4. ZIP を展開し、左右それぞれの UF2 ファイルを使用する
+1. Open the **Actions** tab on GitHub.
+2. Open the latest successful **Build ZMK firmware** run.
+3. Download the firmware from **Artifacts**.
+4. Extract the ZIP file and use the UF2 file for each half.
 
-`build.yaml` では次の組み合わせをビルドします。
+`build.yaml` builds the following combinations:
 
-| 用途 | Board | Shield |
+| Purpose | Board | Shield |
 | --- | --- | --- |
-| 右手側 | `seeeduino_xiao_ble` | `ortholinix_right` |
-| 左手側（Central） | `seeeduino_xiao_ble` | `ortholinix_left` |
-| 設定消去 | `seeeduino_xiao_ble` | `settings_reset` |
+| Right half | `seeeduino_xiao_ble` | `ortholinix_right` |
+| Left half (central) | `seeeduino_xiao_ble` | `ortholinix_left` |
+| Settings reset | `seeeduino_xiao_ble` | `settings_reset` |
 
-左右の通常ファームウェアには `studio-rpc-usb-uart` snippet が指定されています。
+The regular firmware builds for both halves use the `studio-rpc-usb-uart` snippet.
 
-### 書き込む
+### Flashing
 
-1. XIAO nRF52840 を USB で PC に接続する
-2. RESET を素早く 2 回操作してブートローダーモードにする
-3. 表示された USB ドライブへ、対応する `.uf2` ファイルをコピーする
-4. 左右とも書き込み、電源を入れ直す
-5. ホスト PC から `Ortholinix` を Bluetooth ペアリングする
+1. Connect the XIAO nRF52840 to your computer via USB.
+2. Press RESET twice quickly to enter bootloader mode.
+3. Copy the appropriate `.uf2` file to the USB drive that appears.
+4. Flash both halves, then power-cycle them.
+5. Pair with `Ortholinix` over Bluetooth from your computer.
 
-左手側が Central となり、PC との接続を担当します。
+The left half acts as the central and handles the connection to the computer.
 
-ペアリング情報を消去したい場合は `settings_reset` の UF2 を対象側へ書き込み、その後で通常の左右用ファームウェアを書き戻してください。左右間の接続を初期化する場合は両側で行います。
+To clear pairing information, flash the `settings_reset` UF2 to the relevant half, then flash its regular firmware again. To reset the connection between the halves, do this on both halves.
 
-### キーマップを変更する
+### Changing the Keymap
 
-キーマップは [`boards/shields/ortholinix/ortholinix.keymap`](boards/shields/ortholinix/ortholinix.keymap) にあります。編集して push すると GitHub Actions が新しいファームウェアを生成します。
+The keymap is in [`boards/shields/ortholinix/ortholinix.keymap`](boards/shields/ortholinix/ortholinix.keymap). Edit it and push your changes to generate new firmware through GitHub Actions.
 
-現在はベースレイヤーと 7 個の Fn レイヤーを定義しています。ロータリーエンコーダーは、左側が上下キー、右側が音量操作です。
+The current keymap defines a base layer and seven Fn layers. The left rotary encoder sends up/down arrow keys, while the right encoder controls volume.
 
-## 基板データ
+## PCB Files
 
-KiCad のプロジェクトは左右で分かれています。
+The KiCad projects are separate for each half.
 
-- 左手側: [`kicad/left/ortholinix_left.kicad_pro`](kicad/left/ortholinix_left.kicad_pro)
-- 右手側: [`kicad/right/ortholinix_right.kicad_pro`](kicad/right/ortholinix_right.kicad_pro)
+- Left half: [`kicad/left/ortholinix_left.kicad_pro`](kicad/left/ortholinix_left.kicad_pro)
+- Right half: [`kicad/right/ortholinix_right.kicad_pro`](kicad/right/ortholinix_right.kicad_pro)
 
-回路図、PCB、およびプロジェクト内で使用するシンボル／フットプリントライブラリを各ディレクトリに収録しています。ファイルは KiCad 9 形式です。
+Each directory includes the schematic, PCB, and symbol/footprint libraries used by the project. The files use KiCad 9 format.
 
-Gerber や BOM はリポジトリに含まれていません。発注時は KiCad で設計ルールチェックを行い、使用する基板メーカーの仕様に合わせて出力してください。
+Gerber files and a BOM are not included in this repository. Before ordering, run KiCad's design rule checks and export the files according to your PCB manufacturer's requirements.
 
-## ケースデータ
+## Case Files
 
-ケースの編集には [`cases/ortholinix.FCStd`](cases/ortholinix.FCStd) を使用します。`cases/models/` に写真の構成に対応する印刷用 STEP データを収録しています。
+Use [`cases/ortholinix.FCStd`](cases/ortholinix.FCStd) to edit the case. The `cases/models/` directory contains printable STEP files matching the configuration shown in the photo.
 
 - `ortholinix-TopCover_left.step` / `ortholinix-TopCover_right.step`
 - `ortholinix-BackPlate_left.step` / `ortholinix-BackPlate_right.step`
-- `ortholinix-Switch.step` ×2（左右共通）
-- `ortholinix-Encoder_knob.step` ×2（左右共通）
+- `ortholinix-Switch.step` ×2 (same part for both halves)
+- `ortholinix-Encoder_knob.step` ×2 (same part for both halves)
 
-プリント前に、使用するプリンター、材料、スイッチ、ネジ、基板の実寸に合わせてクリアランスを確認してください。
+Before printing, check clearances against your printer, material, switches, screws, and actual PCB dimensions.
 
-## カスタマイズ時の主なファイル
+## Main Files for Customization
 
-| 変更内容 | ファイル |
+| Change | Files |
 | --- | --- |
-| キー配置・レイヤー | `boards/shields/ortholinix/ortholinix.keymap` |
-| GPIO・エンコーダー | `boards/shields/ortholinix/ortholinix.dtsi`、左右の `.overlay` |
-| Bluetooth・ZMK Studio・バッテリー設定 | 左右の `.conf` |
-| ビルド対象 | `build.yaml` |
-| PCB | `kicad/left/`、`kicad/right/` |
-| ケース | `cases/ortholinix.FCStd` |
+| Key layout and layers | `boards/shields/ortholinix/ortholinix.keymap` |
+| GPIO and encoders | `boards/shields/ortholinix/ortholinix.dtsi` and each half's `.overlay` |
+| Bluetooth, ZMK Studio, and battery settings | Each half's `.conf` |
+| Build targets | `build.yaml` |
+| PCB | `kicad/left/`, `kicad/right/` |
+| Case | `cases/ortholinix.FCStd` |
 
-## クレジット・ライセンス
+## Credits and License
 
 Copyright (c) 2026 KOHSUK
 
-本リポジトリの自作部分（基板・ケース・ZMK 設定など）は [GNU GPL v3.0](LICENSE)（`GPL-3.0-only`）で公開しています。無保証です。引用部分は各引用元のライセンスと著作権表示に従います。
+The original work in this repository (including the PCBs, case, and ZMK configuration) is released under [GNU GPL v3.0](LICENSE) (`GPL-3.0-only`), without warranty. Third-party material is subject to its respective licenses and copyright notices.
 
-KiCad フットプリントは以下の公開ライブラリを使用しています。著作権は各作者・権利者に帰属します。
+The KiCad footprints use the following public libraries. Copyright belongs to the respective authors and rights holders.
 
-| 引用元 | 作者 | ライセンス原文 |
+| Source | Author | License Text |
 | --- | --- | --- |
 | [roBa / pcb](https://github.com/kumamuk-git/roBa/tree/main/pcb) | kumamuk-git | [GPL v3](LICENSES/roBa-GPL-3.0.txt) |
-| [KiCAD_FootPrint](https://github.com/Salicylic-acid3/KiCAD_FootPrint) | Salicylic_acid3 ほか | [MIT](LICENSES/KiCAD_FootPrint-MIT.txt) |
+| [KiCAD_FootPrint](https://github.com/Salicylic-acid3/KiCAD_FootPrint) | Salicylic_acid3 and others | [MIT](LICENSES/KiCAD_FootPrint-MIT.txt) |
 
-対象ファイルと出典の詳細は [THIRD_PARTY.md](THIRD_PARTY.md) を参照してください。
+See [THIRD_PARTY.md](THIRD_PARTY.md) for details on the files and their sources.
 
-## 関連リンク
+## Related Links
 
 - [ZMK Firmware](https://zmk.dev/)
 - [ZMK Studio](https://zmk.dev/docs/features/studio)
