@@ -10,5 +10,8 @@ manifest:
     - name: zmk
       remote: zmkfirmware
       import: app/west.yml
+    - name: zmk-behavior-jp-braille
+      url: https://github.com/KOHSUK/zmk-behavior-jp-braille
+      revision: 2328f6959598fe939fa629234173253ad97ffa1d
   self:
     path: config
